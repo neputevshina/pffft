@@ -13,11 +13,15 @@ import (
 	"unsafe"
 )
 
-// PFFFT is a real-valued FFT.
-type PFFFT struct {
+type pffft struct {
 	setup *C.PFFFT_Setup
 	nfft  int
 	a, b  *C.float
+}
+
+// PFFFT is a real-valued FFT.
+type PFFFT struct {
+	pffft
 }
 
 // NewFFT creates a new FFT object for real sequences of length nfft.
@@ -114,18 +118,16 @@ func (f *PFFFT) Sequence(dst []float64, coeff []complex128) []float64 {
 
 // PFCFFT is a complex-valued FFT.
 type PFCFFT struct {
-	setup *C.PFFFT_Setup
-	nfft  int
-	a, b  *C.float
+	pffft
 }
 
 // NewComplexFFT creates a new FFT object for complex sequences of length nfft.
-func NewComplexFFT(nfft int) *PFFFT {
+func NewComplexFFT(nfft int) *PFCFFT {
 	setup := C.pffft_new_setup(C.int(nfft), C.PFFFT_COMPLEX)
 	if setup == nil {
 		panic("pffft: unsupported size")
 	}
-	f := &PFFFT{
+	f := &PFCFFT{
 		setup: setup,
 		nfft:  nfft,
 		a:     (*C.float)(C.pffft_aligned_malloc(C.size_t(8 * nfft))),
