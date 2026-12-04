@@ -165,14 +165,14 @@ func (f *PFCFFT) Coefficients(dst []complex128, seq []complex128) []complex128 {
 	if len(dst) != f.nfft {
 		panic(`pffft: dst is not nil and it's length is not nfft`)
 	}
-	cseq := unsafe.Slice((*float32)(unsafe.Pointer(f.a)), nfft)
-	ccoeff := unsafe.Slice((*float32)(unsafe.Pointer(f.b)), nfft)
-	for i := 0; i < nfft; i += 2 {
+	cseq := unsafe.Slice((*float32)(unsafe.Pointer(f.a)), 2*nfft)
+	ccoeff := unsafe.Slice((*float32)(unsafe.Pointer(f.b)), 2*nfft)
+	for i := 0; i < 2*nfft; i += 2 {
 		cseq[i+0] = float32(real(seq[i/2]))
 		cseq[i+1] = float32(imag(seq[i/2]))
 	}
 	C.pffft_transform_ordered(f.setup, f.a, f.b, nil, C.PFFFT_FORWARD)
-	for i := 0; i < nfft; i += 2 {
+	for i := 0; i < 2*nfft; i += 2 {
 		dst[i/2] = complex(float64(ccoeff[i]), float64(ccoeff[i+1]))
 	}
 	return dst
@@ -194,15 +194,15 @@ func (f *PFCFFT) Sequence(dst []complex128, coeff []complex128) []complex128 {
 	if len(dst) != f.nfft {
 		panic(`pffft: dst is not nil and it's length is not nfft`)
 	}
-	cseq := unsafe.Slice((*float32)(unsafe.Pointer(f.a)), nfft)
-	ccoeff := unsafe.Slice((*float32)(unsafe.Pointer(f.b)), nfft)
-	for i := 0; i < nfft; i += 2 {
+	cseq := unsafe.Slice((*float32)(unsafe.Pointer(f.a)), 2*nfft)
+	ccoeff := unsafe.Slice((*float32)(unsafe.Pointer(f.b)), 2*nfft)
+	for i := 0; i < 2*nfft; i += 2 {
 		ccoeff[i+0] = float32(real(coeff[i/2]))
 		ccoeff[i+1] = float32(imag(coeff[i/2]))
 	}
 	C.pffft_transform_ordered(f.setup, f.b, f.a, nil, C.PFFFT_BACKWARD)
 	for i := range nfft {
-		dst[i/2] = complex128(complex(cseq[i], cseq[i]+1))
+		dst[i] = complex128(complex(cseq[i*2], cseq[i*2+1]))
 	}
 	return dst
 }
